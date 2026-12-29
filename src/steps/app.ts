@@ -80,7 +80,7 @@ export const frontDoor: Step = {
     if ((await fromApp<Settings>(c, '/api/settings')).home) return;
     ui.show({
       kind: 'visit', url: APP, button: 'Open Route Roulette',
-      todo: ['Zoom in on the map and tap your front door.', 'Set your average speed, then tap Save.', 'Come back here. This page notices by itself.'],
+      todo: ['Find your street or zoom in on the map, then tap your front door.', 'Set your average speed, then tap Save.', 'Come back here. This page notices by itself.'],
     });
     do await c.wait(LOOK_MS); while (!(await fromApp<Settings>(c, '/api/settings')).home);
     ui.show(null);
