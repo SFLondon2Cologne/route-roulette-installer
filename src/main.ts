@@ -77,7 +77,7 @@ const engine = openEngine(steps, {
   home, appDir: join(home, 'route-roulette'), commands, fetch, wait: (ms) => new Promise((done) => { setTimeout(done, ms); }),
 });
 
-console.log('\nRoute Roulette\n\nHow would you like to install?\n  1  Guided web page (recommended)\n  2  Here in Terminal\n');
+console.log('\nRoute Roulette\n\nHow would you like to install?\n  1  Guided web page (recommended)\n  2  Here in Terminal\n\nTo see how it goes first, watch the film: https://sflondon2cologne.github.io/route-roulette-installer/\n');
 let choice: string;
 do choice = (await io.prompt('Type 1 or 2, then Enter: ')).trim() || '1'; while (!['1', '2'].includes(choice));
 

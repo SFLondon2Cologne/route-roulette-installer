@@ -15,7 +15,7 @@ function el(tag, props = {}, ...inside) {
   e.append(...inside.filter((x) => x !== undefined && x !== null && x !== false));
   return e;
 }
-const list = (todo) => todo.length > 0 && el('ol', { className: 'todo' }, ...todo.map((t) => el('li', { textContent: t })));
+const list = (todo) => todo.length > 0 && el('ol', { className: 'todo' }, ...todo.map((t) => el('li', {}, ...linked(t))));
 function link(url, name) {
   const a = el('a', { href: url, textContent: name, className: 'go' });
   if (/^https?:/.test(url)) Object.assign(a, { target: '_blank', rel: 'noreferrer' });
@@ -23,7 +23,8 @@ function link(url, name) {
 }
 
 /** A line of text, in which web addresses can be opened. */
-const line = (text) => el('p', {}, ...text.split(/(https:\/\/[^\s]*[^\s.,)])/).map((t, i) => (i % 2 ? el('a', { href: t, textContent: t, target: '_blank', rel: 'noreferrer' }) : t)));
+const linked = (text) => text.split(/(https:\/\/[^\s]*[^\s.,)])/).map((t, i) => (i % 2 ? el('a', { href: t, textContent: t, target: '_blank', rel: 'noreferrer' }) : t));
+const line = (text) => el('p', {}, ...linked(text));
 
 function codeOf(text) {
   const code = el('pre', { className: 'qr', textContent: text });
@@ -80,14 +81,39 @@ function drawNeed(id, need) {
   }
 }
 
-function newStep(id) {
+/** Plays the step's film here, or puts it away. It has its own place, so a redraw leaves it alone. */
+function filmFor(id) {
+  const place = el('div', { className: 'film' });
+  const button = el('button', { className: 'show', textContent: 'Show me' });
+  const set = (open, ...inside) => {
+    place.replaceChildren(...inside);
+    button.textContent = open ? 'Hide film' : 'Show me';
+    button.setAttribute('aria-expanded', String(open));
+  };
+  button.onclick = () => {
+    if (place.querySelector('video')) return set(false);
+    const film = el('video', {
+      controls: true, autoplay: true, muted: true, playsInline: true,
+      onerror: () => set(false, el('p', { textContent: 'The film will not play here. The written steps are all you need.' })),
+    });
+    film.setAttribute('src', `/film/${id}.mp4`);
+    film.setAttribute('aria-label', `Film: ${place.closest('.step').querySelector('h2').textContent}`);
+    set(true, film);
+    film.scrollIntoView({ block: 'nearest' }); // browsers do not start a film that is out of sight
+    film.play()?.catch(() => {}); // it can still be started by hand
+  };
+  set(false);
+  return [button, place];
+}
+
+export function newStep(id) {
   const place = (name) => el('div', { className: name });
   const li = el('li', { className: 'step', id: `step-${id}` }, el('div', { className: 'head' }, el('h2', { tabIndex: -1 }), el('span', { className: 'status' })),
-    place('stage'), place('body'), place('details'));
+    place('stage'), place('body'), ...filmFor(id), place('details'));
   return li;
 }
 
-function drawStep(li, s) {
+export function drawStep(li, s) {
   const act = (action, name, className) => el('button', { textContent: name, className, onclick: () => send('/act', { id: s.id, action }) });
   li.dataset.status = s.status;
   li.querySelector('h2').textContent = s.title;

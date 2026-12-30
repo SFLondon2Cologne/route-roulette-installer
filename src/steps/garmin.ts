@@ -4,6 +4,7 @@ import { Trouble, type Context, type Step } from '../types.ts';
 import { noAppHere, restartApp } from './app.ts';
 
 const PAGE = 'https://connect.garmin.com/app/settings/personalApiToken';
+const GUIDE = 'https://developer.garmin.com/gc-developer-program/personal/personal-faq/';
 const SIGN_IN = 'https://personal.connectapi.garmin.com/personalapitoken-service/personal-api/personal-api-key/token'; // as in the app's src/server/garmin.ts
 
 export const garmin: Step = {
@@ -23,7 +24,14 @@ export const garmin: Step = {
     for (;;) {
       const key = (await ui.ask({
         kind: 'secret', label: 'Garmin key', url: PAGE, button: 'Open Garmin', problem,
-        todo: ['Open Garmin and sign in.', 'Make a new key, and copy it.', 'Come back and paste it below. Treat it like a password: never share it.'],
+        todo: [
+          'Open Garmin and sign in.',
+          'On the Personal API Key page, choose Create Key, and accept the terms.',
+          'Choose how long it lasts: one year means doing this least often. Then choose Create.',
+          'Copy the key before you choose Done, as Garmin shows it only once. If you lose it, delete it there and make another.',
+          'Come back and paste it below. Treat it like a password: never share it.',
+          `If Garmin’s pages look different, see its own guide: ${GUIDE}`,
+        ],
       })).trim();
       if (!/^[\x21-\x7e]+$/.test(key)) { problem = 'That does not look like a Garmin key. Copy it again and paste the whole of it.'; continue; }
       ui.stage('Trying the key with Garmin');

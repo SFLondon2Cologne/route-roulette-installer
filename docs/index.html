@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Install Route Roulette: the film</title>
+<meta name="description" content="How to install Route Roulette on a Mac, step by step.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="content-security-policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="watch.css">
+<script type="module" src="watch.js"></script>
+</head>
+<body>
+<main>
+  <h1>Install Route Roulette</h1>
+  <p>The whole installation, step by step. The film has captions and no sound.</p>
+  <video id="film" src="film.mp4" poster="poster.jpg" controls playsinline preload="metadata" aria-label="Film: installing Route Roulette"></video>
+
+  <h2>Before you start</h2>
+  <p><strong>You need an invitation.</strong> The app is shared among friends, and without one the installer stops when it gets to GitHub. You also need a
+    Mac that stays on, with macOS 14 or later and 5 GB of free space, and a free <a href="https://github.com/signup">GitHub account</a>.</p>
+  <p>Accept the invitation, open Terminal, paste this line and press Enter:</p>
+  <pre id="line" tabindex="0">/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/SFLondon2Cologne/route-roulette-installer/main/install.sh)"</pre>
+  <button id="copy" type="button">Copy the line</button>
+  <p id="copied" role="status"></p>
+  <p>On the installer’s own page, <strong>Show me</strong> plays the film of the step you are on.</p>
+
+  <h2>Chapters</h2>
+  <p>Choose a chapter to jump to it in the film.</p>
+  <ol id="chapters"></ol>
+  <p>If Garmin’s pages look different from the film, see <a href="https://developer.garmin.com/gc-developer-program/personal/personal-faq/">Garmin’s own guide to its key</a>.</p>
+  <p class="small">Drawn for this film, with made-up names and codes. Garmin’s, GitHub’s and Tailscale’s pages are simplified and may have changed. This page does no
+    tracking of its own; GitHub, which hosts it, logs visitors’ addresses. More about <a href="https://github.com/SFLondon2Cologne/route-roulette-installer">the installer</a>.</p>
+</main>
+</body>
+</html>

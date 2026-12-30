@@ -19,7 +19,7 @@ const PRIVATE = {
   'referrer-policy': 'no-referrer',
   'x-content-type-options': 'nosniff',
   'content-security-policy':
-    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
 };
 
 /** Serves the guided page to this Mac only. It can start the listed steps, and nothing else. */
@@ -42,6 +42,11 @@ export async function startServer(engine: Engine, o: { token: string; pageDir: s
       const [name, type] = FILES[path];
       const file = await readFile(join(o.pageDir, name)).catch(() => null);
       return file ? send(res, 200, file, type) : send(res, 404);
+    }
+    const film = req.method === 'GET' && engine.state().steps.find((s) => path === `/film/${s.id}.mp4`);
+    if (film) {
+      const file = await readFile(join(o.pageDir, 'film', `${film.id}.mp4`)).catch(() => null);
+      return file ? sendFilm(res, file, req.headers.range) : send(res, 404);
     }
     const route = `${req.method} ${path}`;
     if (!['GET /state', 'POST /act', 'POST /close'].includes(route)) return send(res, 404);
@@ -66,6 +71,17 @@ export async function startServer(engine: Engine, o: { token: string; pageDir: s
 
 function send(res: ServerResponse, status: number, body: string | Buffer = '', type = 'text/plain'): void {
   res.writeHead(status, { ...PRIVATE, 'content-type': type }).end(body);
+}
+
+/** Safari plays a film only if it can ask for pieces of it. */
+function sendFilm(res: ServerResponse, film: Buffer, range = ''): void {
+  const headers = { ...PRIVATE, 'content-type': 'video/mp4', 'accept-ranges': 'bytes' };
+  const [, from, to] = /^bytes=(\d*)-(\d*)$/.exec(range) ?? [];
+  if (!from && !to) return void res.writeHead(200, { ...headers, 'content-length': film.length }).end(film);
+  const start = from ? Number(from) : Math.max(0, film.length - Number(to)); // "-500" means the last 500
+  const end = from && to ? Math.min(Number(to), film.length - 1) : film.length - 1;
+  if (start > end) return void res.writeHead(416, { ...headers, 'content-range': `bytes */${film.length}` }).end();
+  res.writeHead(206, { ...headers, 'content-range': `bytes ${start}-${end}/${film.length}`, 'content-length': end - start + 1 }).end(film.subarray(start, end + 1));
 }
 
 /** What was sent, or nothing if it is too long. */

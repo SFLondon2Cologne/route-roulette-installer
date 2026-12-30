@@ -8,6 +8,8 @@ gets to GitHub.
 
 ## Install
 
+**[Watch the film first](https://sflondon2cologne.github.io/route-roulette-installer/)**: the whole installation, step by step, in about five minutes.
+
 You need a Mac that stays on, with macOS 14 or later and 5 GB of free space, and a free [GitHub](https://github.com/signup) account. Accept your invitation,
 open Terminal, paste this line and press Enter:
 
@@ -15,7 +17,7 @@ open Terminal, paste this line and press Enter:
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/SFLondon2Cologne/route-roulette-installer/main/install.sh)"
 ```
 
-Choose the guided web page, or stay in Terminal. Both do the same.
+Choose the guided web page, or stay in Terminal. Both do the same. On the page, **Show me** plays the film of that step.
 
 Paste the line again to update, to put something right, or to add an extra that you turned down. What is already done is skipped.
 
@@ -35,6 +37,7 @@ Paste the line again to update, to put something right, or to add an extra that 
 - **Your Garmin key**, if you add one, is saved in the app's folder, readable only by you, and sent only to Garmin.
 - **The guided page** is served by your own Mac to your own Mac, at an address that is new each time. Nobody else can open it.
 - **It contacts** nodejs.org, GitHub, Homebrew, Apple, npm and Gradle to install things, and Garmin, Remotion and Tailscale only if you choose those extras. There is no tracking.
+- **The film's page** is hosted by GitHub, which logs its visitors' addresses. The films on the guided page come with the installer.
 - **It leaves behind** only what it installed. Its own copy of Node is deleted when it ends.
 
 The app has no login, so never open it to the internet: no port forwarding, and no Tailscale Funnel. The installer uses neither.
